@@ -6,8 +6,9 @@ export function allocate(state,value,now,random=Math.random){
  const raw=String(value).trim();let number;
  if(/^\d{1,4}$/.test(raw)){
   const prefix=Number(raw),range=10**(5-raw.length),limit=(prefix+1)*range;
-  let n=next.counters[raw]===undefined?prefix*range+Math.floor(random()*range/2):next.counters[raw]+(random()<.5?3:6);
-  while(n<limit&&next.used.includes(String(n).padStart(5,'0')+suffix))n+=random()<.5?3:6;
+  const increment=n=>n+(random()<.5||n+6>=limit?3:6);
+  let n=next.counters[raw]===undefined?prefix*range+Math.floor(random()*range/2):increment(next.counters[raw]);
+  while(n<limit&&next.used.includes(String(n).padStart(5,'0')+suffix))n=increment(n);
   if(n>=limit)throw Error('Compteur épuisé pour ce préfixe aujourd’hui. Choisissez un autre préfixe.');
   next.counters[raw]=n;number=String(n).padStart(5,'0')+suffix;
  }else{number=completeReceipt(raw,now);if(next.used.includes(number))throw Error('Ce numéro de reçu a déjà été utilisé aujourd’hui. Choisissez un autre numéro ou modifiez le reçu existant.');}
