@@ -1,5 +1,6 @@
 import {REGISTRARS,CASHIERS,RATES,parseIdentity,parsePeriod,dateLabel,amount,receiptData} from './core.js';
 import {generatePdf} from './pdf.js';
+import {reserveNumber} from './numbering.js';
 const $=id=>document.getElementById(id),form=$('receipt-form');
 let file=null,receipts=[],selectedId=null,editingId=null,nextId=1;
 for(let age=12;age<=70;age++) $('age').add(new Option(`${age} ans`,age));
@@ -73,10 +74,12 @@ function editReceipt(id){
 }
 $('cancel-edit').addEventListener('click',()=>{setEditing(null);form.reset();autoPeriod='';updateSummary();});
 form.addEventListener('submit',async event=>{
-  event.preventDefault();$('error').hidden=true;
+  event.preventDefault();if($('generate').disabled)return;$('error').hidden=true;
   try {
     const input={...identity(),...parsePeriod($('period').value),sex:$('sex').value,registrar:$('registrar').value,cashier:$('cashier').value};
-    const data=receiptData(input);$('generate').disabled=true;$('generate').textContent='Création du PDF…';
+    const now=new Date(),data=receiptData(input,now);$('generate').disabled=true;$('generate').textContent='Création du PDF…';
+    const existing=receipts.find(entry=>entry.id===editingId);
+    data.receipt=existing?existing.data.receipt:await reserveNumber(input.receipt,now);
     const bytes=await generatePdf(data);
     const newFile=new File([bytes],`Recu_${data.receipt}.pdf`,{type:'application/pdf'});
     const newUrl=URL.createObjectURL(newFile);

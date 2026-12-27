@@ -1,5 +1,5 @@
-const CACHE='orecu-v3';
-const FILES=['./','./index.html','./style.css','./app.js','./core.js','./pdf.js','./manifest.webmanifest','./template.png','./identity.png','./table-header.pdf','./cut-line.png','./recu-heading.png','./paye-heading.png','./ReceiptSans.ttf','./icon.svg','./icon-192.png','./icon-512.png','./pdf-lib.min.js','./fontkit.umd.min.js','./qrcode.js'];
+const CACHE='orecu-v4';
+const FILES=['./','./index.html','./style.css','./app.js','./core.js','./numbering.js','./pdf.js','./manifest.webmanifest','./template.png','./identity.png','./table-header.pdf','./cut-line.png','./recu-heading.png','./paye-heading.png','./ReceiptSans.ttf','./icon.svg','./icon-192.png','./icon-512.png','./pdf-lib.min.js','./fontkit.umd.min.js','./qrcode.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('orecu-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()])));
 self.addEventListener('fetch',event=>{
