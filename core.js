@@ -2,6 +2,13 @@ export const REGISTRARS = ['ALLEGBE ARDON RUBEN BORIS JOSE','BOH KANGRO','AGRE O
 export const CASHIERS = ['AKA OI AKA LAURENT','KOFFI FRANCOISE AMLAN'];
 export const RATES = {1:30000,2:20000,3:10000};
 export function parseIdentity(text,now=new Date()) {
+  const durations=[...text.matchAll(/\b(\d+)\s*(?:jours?|jrs?|j)\b/giu)];
+  if(durations.length>1)throw Error('Indiquez une seule durée.');
+  if(durations.length){
+    if(/\bdu\s+\d+\s+au\s+\d+/iu.test(text))throw Error('Indiquez une durée ou une période, pas les deux.');
+    const clean=text.replace(durations[0][0],' ').replace(/\s+/g,' ');
+    return {...parseIdentity(clean,now),period:durationPeriod(Number(durations[0][1]),now)};
+  }
   const match=text.trim().replace(/\s+/g,' ').match(/^(.+?)\s+(\d{1,24})\s+CAT\s*([123])\s+(?:du\s+(\d{1,2})\s+au\s+(\d{1,2})\s+)?(\d{1,2})\s*(?:ans?)?\s+(\d{1,24})$/iu);
   if(!match) throw Error('Respectez cet ordre : nom et prénom, ISN, CAT1/2/3, âge, numéro de reçu.');
   const [,name,isn,category,entryDay,exitDay,age,receipt]=match;
@@ -27,7 +34,15 @@ export function stayDays(start,end) {
   if(days<=0) throw Error('La sortie doit être après l’entrée (au moins un jour).');
   return days;
 }
-export function parsePeriod(text) {
+export function durationPeriod(days,now=new Date()) {
+  if(!Number.isInteger(days)||days<1||days>3650)throw Error('La durée doit être comprise entre 1 et 3650 jours.');
+  const [day,month,year]=timestamp(now).date.split('/').map(Number);
+  const end=Date.UTC(year,month-1,day);
+  return {start:new Date(end-days*86400000).toISOString().slice(0,10),end:new Date(end).toISOString().slice(0,10)};
+}
+export function parsePeriod(text,now=new Date()) {
+  const duration=text.trim().match(/^(\d+)\s*(?:jours?|jrs?|j)$/iu);
+  if(duration)return durationPeriod(Number(duration[1]),now);
   const m=text.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})\s+au\s+(\d{2})\/(\d{2})\/(\d{4})$/i);
   if(!m) throw Error('Saisissez la période au format 20/09/2026 au 23/09/2026.');
   const start=`${m[3]}-${m[2]}-${m[1]}`,end=`${m[6]}-${m[5]}-${m[4]}`;

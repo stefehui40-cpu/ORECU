@@ -1,4 +1,4 @@
-const CACHE='orecu-v6';
+const CACHE='orecu-v7';
 const FILES=['./','./index.html','./style.css','./app.js','./core.js','./numbering.js','./pdf.js','./manifest.webmanifest','./template.png','./identity.png','./table-header.pdf','./cut-line.png','./recu-heading.png','./paye-heading.png','./ReceiptSans.ttf','./icon.svg','./icon-192.png','./icon-512.png','./pdf-lib.min.js','./fontkit.umd.min.js','./qrcode.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('orecu-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()])));
