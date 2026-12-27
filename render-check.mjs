@@ -1,0 +1,10 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {generatePdf} from './pdf.js';
+import {receiptData} from './core.js';
+globalThis.fetch=async u=>({ok:true,arrayBuffer:async()=>new Uint8Array(await readFile(new URL(u)))});
+for(const f of ['pdf-lib.min.js','fontkit.umd.min.js','qrcode.js'])vm.runInThisContext(await readFile(new URL(f,import.meta.url),'utf8'));
+const d=receiptData({name:'PATIENT EXEMPLE',isn:'000001',receipt:'123456789',age:22,sex:'F',category:3,start:'2026-12-21',end:'2026-12-24',registrar:'AGENT EXEMPLE',cashier:'AGENT EXEMPLE'},new Date('2026-12-26T09:53:05Z'));
+const bytes=await generatePdf(d);const doc=await PDFLib.PDFDocument.load(bytes);assert.equal(doc.getPageCount(),1);assert.equal(d.total,30000);
+await mkdir('output',{recursive:true});await writeFile('output/Apercu_ORECU.pdf',bytes);

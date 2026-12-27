@@ -1,4 +1,4 @@
-# Reçus · Gynécologie
+# ORECU · Gynécologie
 
 Application statique pour iPhone et navigateur. Le PDF est généré localement, en une page de 595 × 842 points, avec deux exemplaires et des tableaux de dimensions identiques. Aucune donnée saisie n’est envoyée à un serveur ni stockée dans localStorage. Les trois derniers reçus, leurs données et leurs PDF restent uniquement en mémoire jusqu’à la fermeture de la page ; ils peuvent aussi être effacés un par un.
 
