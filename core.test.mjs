@@ -1,5 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {parseIdentity,parsePeriod,stayDays,receiptData} from './core.js';
+test('Numéro court complété par JJMMAA sans doubler les numéros complets',()=>{const now=new Date('2026-12-27T12:00:00Z');const d=receiptData({...input,receipt:'87534'},now);assert.equal(d.receipt,'87534271226');assert.equal(receiptData({...input,receipt:d.receipt},new Date('2026-12-28T12:00:00Z')).receipt,d.receipt);assert.equal(receiptData({...input,receipt:'001'},new Date('2027-01-01T00:00:00Z')).receipt,'001010127');});
 const input={...parseIdentity('KONE SALI 456283902 CAT2 33ans 08354290926'),sex:'F',start:'2026-09-20',end:'2026-09-23',registrar:'KOUAME AFFOUE SABINE',cashier:'AKA OI AKA LAURENT'};
 test('Exemple demandé : 3 jours CAT2, 60 000 FCFA, zéro initial intact',()=>{const d=receiptData(input,new Date('2026-09-24T00:00:20Z'));assert.equal(d.receipt,'08354290926');assert.equal(d.isn,'456283902');assert.equal(d.total,60000);assert.equal(d.days,3);assert.equal(d.unit,20000);assert.deepEqual(d.paid,{date:'23/09/2026',time:'23:59:40',short:'23/09/2026 23:59'});});
 test('CAT1 et CAT3',()=>{assert.equal(receiptData({...input,category:1}).total,90000);assert.equal(receiptData({...input,category:3}).total,30000);});

@@ -40,7 +40,7 @@ export function timestamp(date) {
   return {date:`${parts.day}/${parts.month}/${parts.year}`,time:`${parts.hour}:${parts.minute}:${parts.second}`,short:`${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`};
 }
 export function receiptData(input,now=new Date()) {
-  const name=String(input.name||'').trim().toLocaleUpperCase('fr'), receipt=String(input.receipt||'').trim(),isn=String(input.isn||'').trim();
+  const name=String(input.name||'').trim().toLocaleUpperCase('fr'), receipt=completeReceipt(input.receipt,now),isn=String(input.isn||'').trim();
   if(!name||name.length>90) throw Error('Indiquez un nom de 1 à 90 caractères.');
   if(!/^\d{1,24}$/.test(receipt)||!/^\d{1,24}$/.test(isn)) throw Error('Le numéro de reçu et l’ISN doivent contenir de 1 à 24 chiffres.');
   const age=Number(input.age),category=Number(input.category);
@@ -50,4 +50,10 @@ export function receiptData(input,now=new Date()) {
   const days=stayDays(input.start,input.end),unit=RATES[category],total=days*unit;
   if(!Number.isSafeInteger(total)||total>999999999) throw Error('Vérifiez la durée d’hospitalisation.');
   return {...input,name,receipt,isn,age,category,days,unit,total,registrar:input.registrar.trim().toLocaleUpperCase('fr'),cashier:input.cashier.trim().toLocaleUpperCase('fr'),issued:timestamp(now),paid:timestamp(new Date(now.getTime()-40000))};
+}
+export function completeReceipt(value,now=new Date()) {
+ const number=String(value||'').trim();
+ if(!/^\d{1,5}$/.test(number))return number;
+ const [day,month,year]=timestamp(now).date.split('/');
+ return number+day+month+year.slice(-2);
 }
